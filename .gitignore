@@ -1,15 +1,49 @@
-# Ignore Gradle project-specific cache directory
-.gradle
+# --- Maven ---
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
 
-# Ignore Gradle build output directory
-build
-/.claude
-/.idea
-/app/bin
-# Environment variables
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- VS Code ---
+.vscode/
+*.code-workspace
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Frontend (Node/Vite) ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.eslintcache
+*.local
+
+# --- Secrets / Config ---
 .env
-# IDEA code analysis
-qodana.yaml
+.env.*
+!.env.example
+src/main/resources/application-dev.yml
+src/main/resources/application-local.yml
 
-app/src/main/resources/application-dev.yml
-/docs
+# --- Others ---
+*.log
+temp/
+tmp/
+.gradle/
+build/

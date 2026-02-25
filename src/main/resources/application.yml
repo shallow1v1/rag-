@@ -1,0 +1,113 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ai-interview-platform
+
+  # 启用虚拟线程 (Java 21+)
+  threads:
+    virtual:
+      enabled: true
+
+  # 1. MySQL 配置 (已替换为你的环境)
+  datasource:
+    # 虚拟机 IP: 192.168.100.128
+    url: jdbc:mysql://192.168.100.128:3306/interview_guide?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=utf-8
+    username: root
+
+
+    password: 123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update # 自动建表 (开发环境用 update 比较稳)
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  # 2. Redis Stack 配置 (用于 缓存 + 向量检索)
+  # 注意：这里连接的是我们新开的 6380 端口
+  data:
+    redis:
+      database: 0
+      host: 192.168.100.128
+      port: 6380
+      # password:         # 如果你启动 Redis Stack 时没设密码，这里就注释掉
+      timeout: 5000ms
+
+  # 3. Spring AI 配置 (阿里云通义千问 + Redis Vector)
+  ai:
+    bailian:
+      api-key: ${DASHSCOPE_API_KEY} # 请确保环境变量里有这个，或者直接在这里填死你的 sk-xxxx
+      chat:
+        options:
+          model: qwen-plus # 模型名称
+
+    # 向量数据库配置 (切换为 Redis)
+    vectorstore:
+      redis:
+        # 必须和上面的 Redis Stack 地址一致
+        uri: redis://192.168.100.128:6380
+        index: knowledge-base-index
+        prefix: "embedding:"
+        initialize-schema: true # 自动创建索引结构
+
+# 4. MinIO 配置 (替代 RustFS)
+minio:
+  endpoint: http://192.168.100.128:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: knowledge-base
+
+# 5. Redisson 配置 (直接引用上面的 redis 参数)
+redisson:
+  address: "redis://192.168.100.128:6380"
+
+# 6. 应用业务配置
+app:
+  ai:
+    structured-max-attempts: 2
+    structured-include-last-error: true
+    rag:
+      rewrite:
+        enabled: true
+      search:
+        short-query-length: 4
+        topk-short: 20
+        topk-medium: 12
+        topk-long: 8
+        min-score-short: 0.18
+        min-score-default: 0.28
+  interview:
+    follow-up-count: 1
+    evaluation:
+      batch-size: 8
+  resume:
+    upload-dir: ${java.io.tmpdir}/ai-interview/resumes
+    allowed-types:
+      - application/pdf
+      - application/msword
+      - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      - text/plain
+
+  # 这里的 storage 配置其实已经被我们用 MinIO 代码逻辑替换了，
+  # 但为了防止旧代码报错，保留一个占位符配置
+  storage:
+    endpoint: http://192.168.100.128:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket: knowledge-base
+    region: us-east-1
+
+  cors:
+    allowed-origins: "*" # 允许所有跨域，方便调试
